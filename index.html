@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ร้านอิศราพานิช — ระบบขายแก๊สและคลังสินค้า (POS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ======================== HEADER ======================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c1.5 2.5 5 5.2 5 10a5 5 0 0 1-10 0c0-2.1 1-3.8 2-5.2.3 1.3 1 2.2 2 2.7-.2-2.6.5-5.3 1-7.5Z"/>
+            <path d="M8 20h8"/>
+            <path d="M9 17h6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name" id="headerShopName">ร้านอิศราพานิช</div>
+          <div class="brand-sub">ระบบลงข้อมูลขายแก๊ส • เตา/อะไหล่ • คลังสินค้า • รายงาน</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Sale Date (default today) -->
+        <div class="date-box">
+          <label for="globalSaleDate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            วันที่ขาย:
+          </label>
+          <input type="date" id="globalSaleDate" />
+          <span class="date-thai-badge" id="globalDateThai">—</span>
+        </div>
+
+        <!-- Font size selector for elderly users -->
+        <div class="font-switcher" aria-label="ปรับขนาดตัวอักษร">
+          <span class="font-switcher-label">ขนาดตัวหนังสือ</span>
+          <button type="button" class="font-btn active" data-font="normal" title="ปกติ">ก</button>
+          <button type="button" class="font-btn" data-font="lg" title="ใหญ่">ก+</button>
+          <button type="button" class="font-btn" data-font="xl" title="ใหญ่มาก">ก++</button>
+        </div>
+
+        <button type="button" class="header-icon-btn" id="openSettingsBtn" title="ตั้งค่าร้านและพิกัดแผนที่">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          ตั้งค่าร้าน
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================== NAVIGATION ======================== -->
+  <nav class="nav-bar" aria-label="เมนูหลัก">
+    <div class="nav-inner">
+      <button type="button" class="nav-btn tab-gas active" data-tab="gas">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c1.5 2.5 5 5.2 5 10a5 5 0 0 1-10 0c0-2.1 1-3.8 2-5.2.3 1.3 1 2.2 2 2.7-.2-2.6.5-5.3 1-7.5Z"/></svg>
+        <span>1. ขายแก๊ส<br /><small style="font-size:0.78rem;font-weight:500;">หน้าร้าน &amp; ส่งถึงบ้าน</small></span>
+      </button>
+
+      <button type="button" class="nav-btn tab-parts" data-tab="parts">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span>2. ขายเตา / อะไหล่<br /><small style="font-size:0.78rem;font-weight:500;">เตาแก๊ส หัวปรับ สายแก๊ส</small></span>
+      </button>
+
+      <button type="button" class="nav-btn tab-stock" data-tab="stock">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>3. รับของเข้าคลัง<br /><small style="font-size:0.78rem;font-weight:500;">เช็คสต๊อก <span class="nav-badge" id="lowStockNavBadge">ปกติ</span></small></span>
+      </button>
+
+      <button type="button" class="nav-btn tab-report" data-tab="report">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>4. รายงานการขาย<br /><small style="font-size:0.78rem;font-weight:500;">รายวัน / เดือน / ปี</small></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================== MAIN ======================== -->
+  <main class="main-container">
+    <div class="mockup-banner">
+      <div>
+        <strong>โหมดตัวอย่างใช้งานได้จริง (Mockup):</strong>
+        ลองกดขาย / รับของเข้าคลัง / ดูรายงานได้เลย ระบบจะบันทึกไว้ในเครื่องนี้และตัดสต๊อกอัตโนมัติ
+      </div>
+      <button type="button" class="btn-sm" id="resetMockBtn">↺ รีเซ็ตข้อมูลตัวอย่าง</button>
+    </div>
+
+    <!-- ================= PAGE 1: GAS SALE ================= -->
+    <section id="page-gas" class="page-section active">
+      <!-- Prominent Daily Pending Tank / Unpaid Reminder Card -->
+      <div class="pending-alert-card" id="pendingAlertCard">
+        <div class="pending-alert-header">
+          <h2 class="pending-alert-title" id="pendingAlertTitle">
+            ⚠️ แจ้งเตือนลูกค้าค้างถัง / ค้างจ่าย
+            <span class="pending-count-pill" id="pendingActiveCount">0 รายการ</span>
+          </h2>
+          <div class="pending-header-actions">
+            <button type="button" class="btn-outline" id="openPendingPopupBtn" style="min-height:46px;">
+              🔔 เปิด Pop-up เตือน
+            </button>
+            <button type="button" class="btn-sm info" id="openAddPendingBtn" style="min-height:46px;">
+              + บันทึกค้างเอง
+            </button>
+          </div>
+        </div>
+        <div class="pending-list" id="pendingActiveList"></div>
+        <div class="pending-history-toggle">
+          <span class="form-hint" id="pendingClearedCountText">ประวัติที่เคลียร์แล้ว: 0 รายการ</span>
+          <button type="button" class="btn-sm" id="togglePendingHistoryBtn">
+            📋 ดูประวัติการเคลียร์ (วันที่ยกเลิกค้าง)
+          </button>
+        </div>
+        <div class="pending-history-box" id="pendingHistoryBox" style="display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>ลูกค้า</th>
+                <th>รายการที่ค้าง</th>
+                <th>วันที่ค้าง</th>
+                <th>วันที่เคลียร์ / ยกเลิกค้าง</th>
+                <th>หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody id="pendingHistoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-pos">
+        <div>
+          <!-- Step 1: Sale mode -->
+          <div class="card">
+            <h2 class="card-title">
+              <span class="card-title-left"><span class="step-num orange">1</span> เลือกรูปแบบการขาย</span>
+            </h2>
+            <div class="mode-toggle">
+              <button type="button" class="mode-btn mode-walkin active" id="modeWalkinBtn" data-mode="walkin">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>
+                  ขายหน้าร้าน
+                  <small>ลูกค้ามารับเองที่ร้าน</small>
+                </span>
+              </button>
+              <button type="button" class="mode-btn mode-delivery" id="modeDeliveryBtn" data-mode="delivery">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                <span>
+                  ส่งถึงบ้าน
+                  <small>ระบุราคาเอง + ปักหมุดแผนที่</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Tank size & brand -->
+          <div class="card">
+            <h2 class="card-title">
+              <span class="card-title-left"><span class="step-num orange">2</span> เลือกขนาดถังและยี่ห้อแก๊ส</span>
+              <span class="form-hint">แก้ไขยี่ห้อ/ราคาได้ที่เมนู "3. รับของเข้าคลัง"</span>
+            </h2>
+            <div class="weight-filter-bar" id="gasWeightFilterBar" aria-label="กรองตามขนาดถัง"></div>
+            <div class="tank-grid" id="tankGrid"></div>
+
+            <div class="pill-toggle-row" aria-label="ประเภทการซื้อถัง">
+              <button type="button" class="pill-btn active" id="tankSwapBtn" data-tank-mode="swap">
+                🔄 สลับถัง (มีถังเปล่ามาเปลี่ยน)
+              </button>
+              <button type="button" class="pill-btn" id="tankNewBtn" data-tank-mode="new">
+                🆕 ซื้อถังใหม่พร้อมแก๊ส (+ค่าถัง)
+              </button>
+              <button type="button" class="pill-btn owe-mode" id="tankOweBtn" data-tank-mode="owe_tank">
+                ⏳ ค้างถัง (ยังไม่คืนถังเปล่า)
+              </button>
+            </div>
+
+            <div class="form-row" style="margin-top: 18px; align-items: end;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="gasQtyInput">จำนวนถัง</label>
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" id="gasQtyMinus" aria-label="ลดจำนวน">−</button>
+                  <input type="number" id="gasQtyInput" class="qty-input" value="1" min="1" />
+                  <button type="button" class="qty-btn" id="gasQtyPlus" aria-label="เพิ่มจำนวน">+</button>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="gasUnitPriceInput" id="gasPriceLabel">ราคาขายต่อถัง (บาท)</label>
+                <input type="number" id="gasUnitPriceInput" class="input-lg input-price" min="0" step="1" />
+                <div class="form-hint" id="gasPriceHint">ราคาหน้าร้านมาตรฐาน — กดแก้ไขได้ถ้ามีส่วนลด</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Delivery & Google Map (only shown when ส่งถึงบ้าน) -->
+          <div class="delivery-panel" id="deliveryPanel" style="display: none;">
+            <h2 class="card-title">
+              <span class="card-title-left"><span class="step-num orange">3</span> ข้อมูลจัดส่ง &amp; แผนที่ Google Map</span>
+              <span class="badge badge-delivery">ส่งถึงบ้าน (ระบุราคาเองได้)</span>
+            </h2>
+
+            <div style="margin-bottom: 12px;">
+              <div style="font-weight:700; font-size:0.9rem; margin-bottom:6px; color:#1e3a8a;">
+                ลูกค้าประจำ (กดเลือกเพื่อดึงที่อยู่และพิกัดอัตโนมัติ):
+              </div>
+              <div class="saved-customers" id="savedCustomersBar"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="delCustomerName">ชื่อลูกค้า / ชื่อร้าน</label>
+                <input type="text" id="delCustomerName" class="input-lg" placeholder="เช่น ป้าแดง, บ้านลุงสมชาย" />
+              </div>
+              <div class="form-group">
+                <label for="delCustomerPhone">เบอร์โทรศัพท์</label>
+                <input type="tel" id="delCustomerPhone" class="input-lg" placeholder="08x-xxx-xxxx" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="delAddress">ที่อยู่ / จุดสังเกต</label>
+              <textarea id="delAddress" class="textarea-lg" placeholder="เช่น ซอยข้างโรงเรียน บ้านหัวมุมประตูเขียว"></textarea>
+            </div>
+
+            <!-- Google Map Paste & Preview -->
+            <div class="form-group">
+              <label for="delMapUrl">ลิงก์ Google Map หรือพิกัด (ละติจูด, ลองจิจูด)</label>
+              <div class="map-toolbar">
+                <input type="text" id="delMapUrl" class="input-lg" style="flex:1; min-width:220px;" placeholder="วางลิงก์ Google Maps หรือพิมพ์ 14.2055, 101.2195" />
+                <button type="button" class="btn-outline" id="parseMapBtn">📍 แสดงบนแผนที่</button>
+                <button type="button" class="btn-sm info" id="useGpsBtn" style="min-height:50px;">🎯 ดึงพิกัดมือถือ</button>
+              </div>
+              <div class="form-hint">
+                วิธีใช้ง่ายๆ: กดแชร์พิกัดจาก LINE หรือ Google Maps แล้วนำลิงก์มาวาง ระบบจะดึงแผนที่และคำนวณระยะทางจากร้านอิศราพานิชให้อัตโนมัติ
+              </div>
+            </div>
+
+            <div class="map-box">
+              <iframe
+                id="googleMapIframe"
+                class="map-iframe"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                title="แผนที่ Google Map สถานที่จัดส่ง"
+                src="https://maps.google.com/maps?q=14.200191056170617,101.2144363379595&z=15&output=embed">
+              </iframe>
+            </div>
+
+            <div class="distance-strip">
+              <div>
+                <div style="font-size:0.86rem; color:#1e40af; font-weight:700;">ระยะทางโดยประมาณจากร้าน → จุดส่ง</div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+                  <input type="number" id="delDistanceKm" class="input-lg" style="width:120px; min-height:48px; text-align:center;" min="0" step="0.1" placeholder="0.0" />
+                  <span class="distance-value">กม.</span>
+                  <span id="suggestedFeeText" style="font-size:0.9rem; font-weight:700; color:#1e3a8a;"></span>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="btn-outline" id="applySuggestedPriceBtn">✨ ใช้ราคาแนะนำ</button>
+                <a id="openGmapsNavLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="btn-sm info" style="min-height:50px;">
+                  🧭 เปิดนำทางใน Google Maps
+                </a>
+              </div>
+            </div>
+
+            <div class="manual-price-callout">
+              <div style="font-weight:700; color:#9a3412; margin-bottom:6px;">
+                💰 ระบุราคาขายส่งถึงบ้านเอง (ตามระยะทาง)
+              </div>
+              <div class="form-row" style="align-items:center;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="delManualPriceSync">ราคาต่อถังที่ตกลงกับลูกค้า (บาท)</label>
+                  <input type="number" id="delManualPriceSync" class="input-lg input-price" min="0" step="1" />
+                </div>
+                <div style="font-size:0.9rem; color:#7c2d12;">
+                  ราคาหน้าร้าน: <strong id="walkinRefPrice">430</strong> บาท/ถัง<br />
+                  ส่วนต่างค่าส่ง: <strong id="deliveryDiffPrice">+0</strong> บาท/ถัง
+                </div>
+              </div>
+            </div>
+
+            <label style="display:flex; align-items:center; gap:10px; margin-top:14px; font-weight:700; cursor:pointer;">
+              <input type="checkbox" id="saveCustomerCheck" style="width:24px; height:24px;" />
+              บันทึกชื่อและพิกัดนี้ไว้เป็น "ลูกค้าประจำ" สำหรับครั้งหน้า
+            </label>
+          </div>
+        </div>
+
+        <!-- Sticky Summary Panel -->
+        <aside class="card summary-card">
+          <h2 class="card-title">
+            <span class="card-title-left">🧾 สรุปรายการขายแก๊ส</span>
+          </h2>
+
+          <div class="summary-line">
+            <span>วันที่ขาย</span>
+            <strong id="sumGasDate">—</strong>
+          </div>
+          <div class="summary-line">
+            <span>รูปแบบ</span>
+            <strong id="sumGasMode">ขายหน้าร้าน</strong>
+          </div>
+          <div class="summary-line">
+            <span>รายการ</span>
+            <strong id="sumGasItem">—</strong>
+          </div>
+          <div class="summary-line">
+            <span>ประเภท</span>
+            <strong id="sumGasTankMode">สลับถัง</strong>
+          </div>
+          <div class="summary-line">
+            <span>จำนวน</span>
+            <strong id="sumGasQty">1 ถัง</strong>
+          </div>
+          <div class="summary-line">
+            <span>ราคาต่อถัง</span>
+            <strong id="sumGasUnitPrice">0 บาท</strong>
+          </div>
+          <div class="summary-line" id="sumGasDeliveryRow" style="display:none;">
+            <span>ผู้รับ / ระยะทาง</span>
+            <strong id="sumGasCustomer">—</strong>
+          </div>
+
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="gasNoteInput">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+            <input type="text" id="gasNoteInput" class="input-lg" placeholder="เช่น ลูกค้าโอนพรุ่งนี้, ถังเก่ามีตำหนิ" />
+          </div>
+
+          <div style="font-weight:700; margin-top:10px;">วิธีรับเงิน</div>
+          <div class="payment-toggle-3">
+            <button type="button" class="pay-btn active" data-gas-pay="เงินสด">💵 เงินสด</button>
+            <button type="button" class="pay-btn" data-gas-pay="โอนเงิน">📱 โอนเงิน</button>
+            <button type="button" class="pay-btn owe-mode" data-gas-pay="ค้างจ่าย">📝 ค้างจ่าย</button>
+          </div>
+
+          <div class="pending-customer-box" id="gasPendingCustomerBox" style="display:none;">
+            <div style="font-weight:700; color:#9a3412; margin-bottom:6px;" id="gasPendingBoxTitle">
+              ⚠️ กรุณาระบุชื่อลูกค้าที่ค้างถัง / ค้างจ่าย
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="gasPendingName">ชื่อลูกค้า *</label>
+              <input type="text" id="gasPendingName" class="input-lg" placeholder="เช่น ป้าแดง, บ้านลุงสมชาย" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="gasPendingPhone">เบอร์โทรติดต่อ</label>
+              <input type="tel" id="gasPendingPhone" class="input-lg" placeholder="08x-xxx-xxxx" />
+            </div>
+          </div>
+
+          <div class="summary-total-box">
+            <span class="summary-total-label">ยอดรวมสุทธิ</span>
+            <span class="summary-total-amount" id="sumGasTotal">฿430</span>
+          </div>
+
+          <button type="button" class="big-btn btn-success" id="confirmGasSaleBtn" style="margin-top:16px;">
+            ✓ บันทึกการขาย (ตัดสต๊อกทันที)
+          </button>
+          <div class="form-hint" style="text-align:center; margin-top:8px;">
+            หลังบันทึกจะมีใบสรุปให้ดู/พิมพ์ และยอดจะเข้าหน้ารายงานทันที
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 2: STOVES & PARTS ================= -->
+    <section id="page-parts" class="page-section">
+      <div class="grid-pos">
+        <div class="card">
+          <h2 class="card-title">
+            <span class="card-title-left"><span class="step-num">1</span> เลือกเตาแก๊สหรืออะไหล่</span>
+          </h2>
+
+          <div class="form-row" style="margin-bottom: 14px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="partSearchInput">ค้นหาสินค้า</label>
+              <input type="text" id="partSearchInput" class="input-lg" placeholder="พิมพ์ชื่อ เช่น เตา, หัวปรับ, สายแก๊ส" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="partCategoryFilter">หมวดหมู่</label>
+              <select id="partCategoryFilter" class="select-lg">
+                <option value="all">ทั้งหมด</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="parts-grid" id="partsGrid"></div>
+        </div>
+
+        <aside class="card summary-card">
+          <h2 class="card-title">
+            <span class="card-title-left">🛒 ตะกร้าขายเตา / อะไหล่</span>
+            <button type="button" class="btn-danger-sm" id="clearCartBtn">ล้างตะกร้า</button>
+          </h2>
+
+          <div class="cart-list" id="partCartList"></div>
+
+          <div class="form-group">
+            <label for="partCustomerName">ชื่อลูกค้า (ไม่กรอกก็ได้)</label>
+            <input type="text" id="partCustomerName" class="input-lg" placeholder="ลูกค้าหน้าร้าน" />
+          </div>
+
+          <div class="form-group">
+            <label for="partNoteInput">หมายเหตุ</label>
+            <input type="text" id="partNoteInput" class="input-lg" placeholder="เช่น ติดตั้งพร้อมสายให้เรียบร้อย" />
+          </div>
+
+          <div style="font-weight:700;">วิธีรับเงิน</div>
+          <div class="payment-toggle">
+            <button type="button" class="pay-btn active" data-part-pay="เงินสด">💵 เงินสด</button>
+            <button type="button" class="pay-btn" data-part-pay="โอนเงิน">📱 โอนเงิน</button>
+          </div>
+
+          <div class="summary-total-box">
+            <span class="summary-total-label">ยอดรวมสุทธิ</span>
+            <span class="summary-total-amount" id="sumPartTotal">฿0</span>
+          </div>
+
+          <button type="button" class="big-btn btn-success" id="confirmPartSaleBtn" style="margin-top:16px;">
+            ✓ บันทึกการขายเตา / อะไหล่
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 3: STOCK RECEIVING & PRODUCT DB ================= -->
+    <section id="page-stock" class="page-section">
+      <!-- Sub-tab switcher -->
+      <div class="subtab-bar" role="tablist" aria-label="เมนูจัดการคลังสินค้า">
+        <button type="button" class="subtab-btn active" id="subtabReceiveBtn" data-stock-subtab="receive">
+          📦 รับของเข้าคลัง &amp; เช็คสต๊อก
+        </button>
+        <button type="button" class="subtab-btn manage" id="subtabManageBtn" data-stock-subtab="manage">
+          🛠️ จัดการฐานข้อมูลสินค้า (เพิ่ม / แก้ราคา / ยี่ห้อ)
+        </button>
+      </div>
+
+      <!-- SUB-VIEW A: RECEIVE & OVERVIEW -->
+      <div id="stock-subview-receive">
+        <!-- Current gas stock -->
+        <div class="card">
+          <h2 class="card-title">
+            <span class="card-title-left">🛢️ สต๊อกถังแก๊สคงเหลือในคลัง</span>
+            <button type="button" class="btn-outline" id="jumpToManageGasBtn">🛠️ เพิ่มยี่ห้อ / แก้ไขราคา</button>
+          </h2>
+          <div class="stock-grid" id="stockGasCards"></div>
+        </div>
+
+        <div class="grid-pos" style="margin-top:20px;">
+          <!-- Stock In Form -->
+          <div class="card">
+            <h2 class="card-title">
+              <span class="card-title-left"><span class="step-num green">+</span> ลงข้อมูลรับของเข้าคลัง</span>
+            </h2>
+
+            <form id="stockInForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="stkDate">วันที่รับของ</label>
+                  <input type="date" id="stkDate" class="input-lg" required />
+                </div>
+                <div class="form-group">
+                  <label for="stkCategory">ประเภทสินค้า</label>
+                  <select id="stkCategory" class="select-lg">
+                    <option value="gas">ถังแก๊ส</option>
+                    <option value="part">เตาแก๊ส / อะไหล่</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="stkProduct">เลือกรายการสินค้า (แยกตามขนาดและยี่ห้อ)</label>
+                <select id="stkProduct" class="select-lg" required></select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="stkQty">จำนวนที่รับเข้า</label>
+                  <input type="number" id="stkQty" class="input-lg" min="1" value="1" required />
+                </div>
+                <div class="form-group" id="stkEmptyReturnGroup">
+                  <label for="stkEmptyReturn">คืนถังเปล่าให้โรงบรรจุ (ใบ)</label>
+                  <input type="number" id="stkEmptyReturn" class="input-lg" min="0" value="0" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="stkCost">ต้นทุนต่อหน่วย (บาท, ถ้ามี)</label>
+                  <input type="number" id="stkCost" class="input-lg" min="0" placeholder="เช่น 375" />
+                </div>
+                <div class="form-group">
+                  <label for="stkNote">ผู้ส่ง / หมายเหตุ</label>
+                  <input type="text" id="stkNote" class="input-lg" placeholder="เช่น โรงบรรจุส่งรอบเช้า" />
+                </div>
+              </div>
+
+              <button type="submit" class="big-btn btn-success">
+                + บันทึกรับของเข้าคลัง
+              </button>
+            </form>
+          </div>
+
+          <!-- Quick Add Shortcuts -->
+          <div class="card">
+            <h2 class="card-title">
+              <span class="card-title-left">➕ เพิ่มสินค้า / แก้ไขข้อมูลด่วน</span>
+            </h2>
+            <p style="margin-top:0; color:var(--text-muted); font-size:0.95rem;">
+              หากมีถังแก๊สขนาดเดียวกันหลายยี่ห้อ (เช่น <strong>15 กก. ปตท. / สยามแก๊ส / เวิลด์แก๊ส</strong> ราคาไม่เท่ากัน) หรือต้องการแก้ราคาเตา/อะไหล่ สามารถกดเพิ่มหรือแก้ไขได้ที่นี่ค่ะ
+            </p>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <button type="button" class="big-btn btn-accent" id="quickAddGasBtn">
+                🛢️ + เพิ่มถังแก๊ส / ยี่ห้อใหม่
+              </button>
+              <button type="button" class="big-btn btn-primary" id="quickAddPartBtn">
+                🔧 + เพิ่มเตาแก๊ส / อะไหล่ใหม่
+              </button>
+              <button type="button" class="btn-outline" style="width:100%; min-height:56px;" id="quickOpenManageBtn">
+                📋 เปิดตารางจัดการสินค้าทั้งหมด
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parts stock table -->
+        <div class="card" style="margin-top:20px;">
+          <h2 class="card-title">
+            <span class="card-title-left">🔧 สต๊อกเตาแก๊สและอะไหล่ทั้งหมด</span>
+            <button type="button" class="btn-outline" id="jumpToManagePartsBtn">+ เพิ่ม / แก้ไขเตาและอะไหล่</button>
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>หมวดหมู่</th>
+                  <th>รายการสินค้า</th>
+                  <th class="text-right">ราคาขาย</th>
+                  <th class="text-right">คงเหลือ</th>
+                  <th class="text-center">สถานะ</th>
+                  <th class="text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="stockPartsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Stock Movement Ledger -->
+        <div class="card" style="margin-top:20px;">
+          <h2 class="card-title">
+            <span class="card-title-left">📋 ประวัติรับเข้า - ตัดขายออก (ฐานข้อมูลหลังบ้าน)</span>
+            <select id="stockLogFilter" class="select-lg" style="width:auto; min-width:190px; min-height:46px;">
+              <option value="all">ดูทั้งหมด</option>
+              <option value="in">เฉพาะรับเข้า (+)</option>
+              <option value="out">เฉพาะขายออก (-)</option>
+            </select>
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>ประเภท</th>
+                  <th>รายการ</th>
+                  <th class="text-right">จำนวน</th>
+                  <th class="text-right">คงเหลือหลังทำรายการ</th>
+                  <th>รายละเอียด / เลขบิล</th>
+                </tr>
+              </thead>
+              <tbody id="stockLogTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: PRODUCT DATABASE MANAGEMENT -->
+      <div id="stock-subview-manage" style="display:none;">
+        <!-- Gas DB Card -->
+        <div class="card">
+          <h2 class="card-title">
+            <span class="card-title-left">🛢️ ฐานข้อมูลถังแก๊ส (รองรับหลายยี่ห้อ / หลายราคา)</span>
+            <button type="button" class="big-btn btn-accent" style="width:auto; min-height:54px; font-size:1rem;" id="addGasProductBtn">
+              + เพิ่มถังแก๊ส / ยี่ห้อใหม่
+            </button>
+          </h2>
+          <p style="margin-top:-6px; color:var(--text-muted); font-size:0.92rem;">
+            ตัวอย่าง: ถัง 15 กก. สามารถเพิ่มแยกเป็น <strong>ปตท.</strong>, <strong>สยามแก๊ส</strong>, <strong>เวิลด์แก๊ส</strong> พร้อมราคาหน้าร้านและค่าถังใหม่ที่ต่างกันได้ค่ะ เมื่อบันทึกแล้วจะอัปเดตหน้าขายทันที
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ขนาด</th>
+                  <th>ยี่ห้อ / สีถัง</th>
+                  <th>ชื่อที่แสดงในบิล</th>
+                  <th class="text-right">ราคาหน้าร้าน</th>
+                  <th class="text-right">ค่าถังใหม่ (+)</th>
+                  <th class="text-right">ถังเต็ม / เปล่า</th>
+                  <th class="text-center">เตือนเมื่อ ≤</th>
+                  <th class="text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="manageGasTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Parts DB Card -->
+        <div class="card" style="margin-top:20px;">
+          <h2 class="card-title">
+            <span class="card-title-left">🔧 ฐานข้อมูลเตาแก๊สและอะไหล่</span>
+            <button type="button" class="big-btn btn-primary" style="width:auto; min-height:54px; font-size:1rem;" id="addPartProductBtn">
+              + เพิ่มเตา / อะไหล่ใหม่
+            </button>
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>หมวดหมู่</th>
+                  <th>ชื่อสินค้า</th>
+                  <th class="text-center">หน่วยนับ</th>
+                  <th class="text-right">ราคาขาย</th>
+                  <th class="text-right">คงเหลือ</th>
+                  <th class="text-center">เตือนเมื่อ ≤</th>
+                  <th class="text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="managePartsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 4: REPORTS ================= -->
+    <section id="page-report" class="page-section">
+      <div class="card">
+        <div class="report-toolbar">
+          <div class="period-tabs" role="tablist" aria-label="ช่วงเวลารายงาน">
+            <button type="button" class="period-tab active" data-period="day">รายวัน</button>
+            <button type="button" class="period-tab" data-period="month">รายเดือน</button>
+            <button type="button" class="period-tab" data-period="year">รายปี</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <input type="date" id="repDayPicker" class="input-lg" style="width:auto;" />
+            <input type="month" id="repMonthPicker" class="input-lg" style="width:auto; display:none;" />
+            <select id="repYearPicker" class="select-lg" style="width:auto; display:none;"></select>
+
+            <button type="button" class="btn-outline no-print" id="printReportBtn">🖨️ พิมพ์รายงาน</button>
+            <button type="button" class="btn-outline no-print" id="exportCsvBtn">📥 ส่งออก Excel (CSV)</button>
+          </div>
+        </div>
+
+        <h2 class="card-title" id="reportHeading" style="font-size:1.35rem; margin-bottom:14px;">
+          สรุปยอดขายประจำวัน
+        </h2>
+
+        <div class="kpi-grid" id="reportKpis"></div>
+
+        <div class="chart-grid">
+          <div class="card" style="box-shadow:none; background:var(--surface-alt);">
+            <h3 style="margin:0 0 8px 0; font-size:1.08rem; color:var(--primary);" id="chartTitle">กราฟยอดขาย</h3>
+            <div class="bar-chart" id="reportBarChart"></div>
+            <div class="legend-row">
+              <span><span class="legend-dot" style="background:var(--accent);"></span>ขายแก๊ส</span>
+              <span><span class="legend-dot" style="background:var(--primary);"></span>ขายเตา / อะไหล่</span>
+            </div>
+          </div>
+
+          <div class="card" style="box-shadow:none; background:var(--surface-alt);">
+            <h3 style="margin:0 0 14px 0; font-size:1.08rem; color:var(--primary);">สัดส่วนยอดขายและวิธีรับเงิน</h3>
+            <div class="breakdown-list" id="reportBreakdown"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h2 class="card-title">
+          <span class="card-title-left">📄 รายการบิลขายทั้งหมดในช่วงที่เลือก</span>
+          <span class="form-hint" id="reportBillCount">0 บิล</span>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>วันที่ / เวลา</th>
+                <th>เลขบิล</th>
+                <th>ประเภท</th>
+                <th>รายการสินค้า</th>
+                <th>ลูกค้า / แผนที่จัดส่ง</th>
+                <th>ชำระเงิน</th>
+                <th class="text-right">ยอดเงิน (บาท)</th>
+                <th class="text-center no-print">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="reportSalesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= RECEIPT MODAL ================= -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal">
+      <div class="modal-header no-print">
+        <h3>✅ บันทึกการขายเรียบร้อยแล้ว</h3>
+        <button type="button" class="close-btn" id="closeReceiptBtn">×</button>
+      </div>
+      <div class="receipt-box" id="receiptContent"></div>
+      <div style="display:flex; gap:12px; margin-top:18px;" class="no-print">
+        <button type="button" class="btn-outline" style="flex:1;" id="printReceiptBtn">🖨️ พิมพ์ใบสรุป</button>
+        <button type="button" class="big-btn btn-primary" style="flex:1; min-height:54px; font-size:1.05rem;" id="doneReceiptBtn">ปิดและขายรายการต่อไป</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS MODAL ================= -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ ตั้งค่าร้าน &amp; พิกัดเริ่มต้นคำนวณระยะทาง</h3>
+        <button type="button" class="close-btn" id="closeSettingsBtn">×</button>
+      </div>
+      <form id="settingsForm">
+        <div class="form-group">
+          <label for="setShopName">ชื่อร้าน</label>
+          <input type="text" id="setShopName" class="input-lg" required />
+        </div>
+        <div class="form-group">
+          <label for="setShopPhone">เบอร์โทรร้าน</label>
+          <input type="text" id="setShopPhone" class="input-lg" />
+        </div>
+        <div class="form-group">
+          <label for="setShopMapInput">พิกัดร้านใน Google Map (วางลิงก์หรือ lat, lng)</label>
+          <input type="text" id="setShopMapInput" class="input-lg" placeholder="14.200191056170617, 101.2144363379595" />
+          <div class="form-hint">ใช้เป็นจุดตั้งต้นคำนวณระยะทางไปบ้านลูกค้า</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="setRatePerKm">ค่าส่งแนะนำต่อ กม. (บาท)</label>
+            <input type="number" id="setRatePerKm" class="input-lg" min="0" />
+          </div>
+          <div class="form-group">
+            <label for="setMinFee">ค่าส่งแนะนำขั้นต่ำ (บาท)</label>
+            <input type="number" id="setMinFee" class="input-lg" min="0" />
+          </div>
+        </div>
+        <button type="submit" class="big-btn btn-success">บันทึกการตั้งค่า</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= GAS PRODUCT ADD/EDIT MODAL ================= -->
+  <div class="modal-backdrop" id="gasProductModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="gasModalTitle">🛢️ เพิ่มถังแก๊ส / ยี่ห้อใหม่</h3>
+        <button type="button" class="close-btn" id="closeGasModalBtn">×</button>
+      </div>
+      <form id="gasProductForm">
+        <input type="hidden" id="editGasId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editGasWeight">ขนาดถัง (กก.)</label>
+            <input type="number" id="editGasWeight" class="input-lg" min="1" step="0.5" placeholder="เช่น 15" required />
+            <div class="quick-weight-row">
+              <button type="button" class="quick-weight-btn" data-quick-weight="4">4 กก.</button>
+              <button type="button" class="quick-weight-btn" data-quick-weight="7">7 กก.</button>
+              <button type="button" class="quick-weight-btn" data-quick-weight="15">15 กก.</button>
+              <button type="button" class="quick-weight-btn" data-quick-weight="48">48 กก.</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editGasBrand">ยี่ห้อแก๊ส</label>
+            <input type="text" id="editGasBrand" class="input-lg" list="gasBrandSuggestions" placeholder="เช่น ปตท., สยามแก๊ส" required />
+            <datalist id="gasBrandSuggestions">
+              <option value="ปตท." />
+              <option value="สยามแก๊ส" />
+              <option value="เวิลด์แก๊ส" />
+              <option value="ยูนิคแก๊ส" />
+              <option value="แก๊สสยาม" />
+              <option value="อื่น ๆ" />
+            </datalist>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editGasName">ชื่อที่แสดงในบิลและรายงาน (ปล่อยว่างให้ระบบตั้งให้ก็ได้)</label>
+          <input type="text" id="editGasName" class="input-lg" placeholder="เช่น ถังแก๊ส 15 กก. (ปตท.)" />
+        </div>
+
+        <div class="form-group">
+          <label>สีถังแก๊สบนหน้าขาย (ช่วยแยกยี่ห้อได้ง่าย)</label>
+          <div class="color-swatch-row" id="gasColorSwatches">
+            <button type="button" class="color-swatch active" data-color="#0284c7" style="background:#0284c7;" title="น้ำเงิน (ปตท.)" aria-label="สีน้ำเงิน"></button>
+            <button type="button" class="color-swatch" data-color="#ea580c" style="background:#ea580c;" title="ส้ม (สยามแก๊ส)" aria-label="สีส้ม"></button>
+            <button type="button" class="color-swatch" data-color="#16a34a" style="background:#16a34a;" title="เขียว (เวิลด์แก๊ส)" aria-label="สีเขียว"></button>
+            <button type="button" class="color-swatch" data-color="#b91c1c" style="background:#b91c1c;" title="แดง" aria-label="สีแดง"></button>
+            <button type="button" class="color-swatch" data-color="#7c3aed" style="background:#7c3aed;" title="ม่วง" aria-label="สีม่วง"></button>
+            <button type="button" class="color-swatch" data-color="#0f766e" style="background:#0f766e;" title="เขียวน้ำทะเล" aria-label="สีเขียวน้ำทะเล"></button>
+            <input type="color" id="editGasColor" value="#0284c7" style="width:52px; height:44px; border:2px solid var(--border-strong); border-radius:10px; padding:2px; cursor:pointer;" title="เลือกสีเอง" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editGasWalkinPrice">ราคาหน้าร้าน สลับถัง (บาท)</label>
+            <input type="number" id="editGasWalkinPrice" class="input-lg input-price" min="0" step="1" required />
+          </div>
+          <div class="form-group">
+            <label for="editGasAddon">ค่าถังใหม่ +เพิ่ม (บาท)</label>
+            <input type="number" id="editGasAddon" class="input-lg" min="0" step="1" value="1800" required />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="editGasStock">ถังเต็มคงเหลือ</label>
+            <input type="number" id="editGasStock" class="input-lg" min="0" step="1" value="0" required />
+          </div>
+          <div class="form-group">
+            <label for="editGasEmpty">ถังเปล่าในร้าน</label>
+            <input type="number" id="editGasEmpty" class="input-lg" min="0" step="1" value="0" required />
+          </div>
+          <div class="form-group">
+            <label for="editGasLow">เตือนเมื่อ ≤ (ถัง)</label>
+            <input type="number" id="editGasLow" class="input-lg" min="0" step="1" value="4" required />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:8px;">
+          <button type="button" class="btn-outline" style="flex:0.8;" id="cancelGasModalBtn">ยกเลิก</button>
+          <button type="submit" class="big-btn btn-success" style="flex:1.5; min-height:56px; font-size:1.1rem;">✓ บันทึกข้อมูลถังแก๊ส</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= PART PRODUCT ADD/EDIT MODAL ================= -->
+  <div class="modal-backdrop" id="partProductModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="partModalTitle">🔧 เพิ่มเตาแก๊ส / อะไหล่ใหม่</h3>
+        <button type="button" class="close-btn" id="closePartModalBtn">×</button>
+      </div>
+      <form id="partProductForm">
+        <input type="hidden" id="editPartId" />
+        <div class="form-group">
+          <label for="editPartName">ชื่อสินค้า</label>
+          <input type="text" id="editPartName" class="input-lg" placeholder="เช่น เตาแม่ค้า KB5" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editPartCat">หมวดหมู่</label>
+            <input type="text" id="editPartCat" class="input-lg" list="catSuggestions" placeholder="เตาแก๊ส / อะไหล่" required />
+            <datalist id="catSuggestions">
+              <option value="เตาแก๊ส" />
+              <option value="หัวปรับ" />
+              <option value="สายแก๊ส" />
+              <option value="อะไหล่" />
+              <option value="อุปกรณ์เสริม" />
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label for="editPartUnit">หน่วยนับ</label>
+            <input type="text" id="editPartUnit" class="input-lg" value="ชิ้น" required />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="editPartPrice">ราคาขาย (บาท)</label>
+            <input type="number" id="editPartPrice" class="input-lg input-price" min="0" step="1" required />
+          </div>
+          <div class="form-group">
+            <label for="editPartStock">คงเหลือในคลัง</label>
+            <input type="number" id="editPartStock" class="input-lg" min="0" step="1" value="0" required />
+          </div>
+          <div class="form-group">
+            <label for="editPartLow">เตือนเมื่อ ≤</label>
+            <input type="number" id="editPartLow" class="input-lg" min="0" step="1" value="2" required />
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; margin-top:8px;">
+          <button type="button" class="btn-outline" style="flex:0.8;" id="cancelPartModalBtn">ยกเลิก</button>
+          <button type="submit" class="big-btn btn-success" style="flex:1.5; min-height:56px; font-size:1.1rem;">✓ บันทึกข้อมูลสินค้า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= DAILY PENDING POPUP MODAL ================= -->
+  <div class="modal-backdrop" id="dailyPendingPopupModal">
+    <div class="modal modal-pending-alert">
+      <div class="modal-pending-banner">
+        <div>
+          <h3>⚠️ แจ้งเตือนประจำวัน: ลูกค้าค้างถัง / ค้างจ่าย</h3>
+          <div style="font-size:0.95rem; opacity:0.95; margin-top:4px;" id="dailyPopupDateLabel">—</div>
+        </div>
+        <button type="button" class="close-btn" id="closeDailyPopupBtn" style="color:var(--text);">×</button>
+      </div>
+      <div class="modal-pending-body">
+        <div class="pending-list" id="dailyPopupPendingList"></div>
+      </div>
+      <div class="modal-pending-footer">
+        <button type="button" class="btn-outline" id="dailyPopupGoAddBtn">+ บันทึกค้างเพิ่ม</button>
+        <button type="button" class="big-btn btn-primary" id="dismissDailyPopupBtn" style="width:auto; min-height:54px; padding:10px 26px; font-size:1.05rem;">
+          ✓ รับทราบ (ปิดเตือนวันนี้)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CLEAR PENDING MODAL ================= -->
+  <div class="modal-backdrop" id="clearPendingModal">
+    <div class="modal" style="max-width:560px; border-color:var(--success);">
+      <div class="modal-header">
+        <h3 style="color:var(--success);">✅ เคลียร์รายการค้างถัง / ค้างจ่าย</h3>
+        <button type="button" class="close-btn" id="closeClearPendingBtn">×</button>
+      </div>
+      <div id="clearPendingSummary" style="background:#f8fafc; border:2px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px;"></div>
+      <form id="clearPendingForm">
+        <input type="hidden" id="clearPendingId" />
+        <div class="form-group">
+          <label for="clearPendingDate">วันที่เคลียร์ / ยกเลิกค้าง (คืนถังหรือจ่ายเงิน)</label>
+          <input type="date" id="clearPendingDate" class="input-lg" required />
+        </div>
+        <div class="form-group" id="clearPayMethodGroup">
+          <label for="clearPayMethod">วิธีที่ลูกค้าชำระเงิน</label>
+          <select id="clearPayMethod" class="select-lg">
+            <option value="เงินสด">💵 เงินสด</option>
+            <option value="โอนเงิน">📱 โอนเงิน</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="clearPendingNote">หมายเหตุ (ถ้ามี)</label>
+          <input type="text" id="clearPendingNote" class="input-lg" placeholder="เช่น ลูกค้านำถังมาคืนหน้าร้านแล้ว / โอนเข้ากสิกร" />
+        </div>
+        <div style="display:flex; gap:12px; margin-top:10px;">
+          <button type="button" class="btn-outline" style="flex:0.8;" id="cancelClearPendingBtn">ยกเลิก</button>
+          <button type="submit" class="big-btn btn-success" style="flex:1.5; min-height:56px; font-size:1.1rem;">
+            ✓ ยืนยันเคลียร์รายการค้าง
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ADD PENDING MANUALLY MODAL ================= -->
+  <div class="modal-backdrop" id="addPendingModal">
+    <div class="modal" style="max-width:580px; border-color:var(--accent);">
+      <div class="modal-header">
+        <h3 style="color:#9a3412;">📝 บันทึกลูกค้าค้างถัง / ค้างจ่าย</h3>
+        <button type="button" class="close-btn" id="closeAddPendingBtn">×</button>
+      </div>
+      <form id="addPendingForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addPendDate">วันที่เริ่มค้าง</label>
+            <input type="date" id="addPendDate" class="input-lg" required />
+          </div>
+          <div class="form-group">
+            <label for="addPendPhone">เบอร์โทร</label>
+            <input type="tel" id="addPendPhone" class="input-lg" placeholder="08x-xxx-xxxx" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="addPendName">ชื่อลูกค้า *</label>
+          <input type="text" id="addPendName" class="input-lg" placeholder="เช่น ป้าแดง, ร้านก๋วยเตี๋ยวปากซอย" required />
+        </div>
+
+        <label style="display:flex; align-items:center; gap:10px; font-weight:700; margin-bottom:10px; cursor:pointer;">
+          <input type="checkbox" id="addPendOweTankCheck" style="width:24px; height:24px;" checked />
+          ⏳ ค้างถัง (ยังไม่คืนถังเปล่า)
+        </label>
+        <div class="form-row" id="addPendTankFields">
+          <div class="form-group">
+            <label for="addPendTankProduct">ขนาด / ยี่ห้อถัง</label>
+            <select id="addPendTankProduct" class="select-lg"></select>
+          </div>
+          <div class="form-group">
+            <label for="addPendTankQty">จำนวนถังที่ค้าง</label>
+            <input type="number" id="addPendTankQty" class="input-lg" min="1" value="1" />
+          </div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:10px; font-weight:700; margin:6px 0 10px; cursor:pointer;">
+          <input type="checkbox" id="addPendOweMoneyCheck" style="width:24px; height:24px;" />
+          💸 ค้างจ่ายเงิน
+        </label>
+        <div class="form-group" id="addPendMoneyFields" style="display:none;">
+          <label for="addPendAmount">จำนวนเงินที่ค้าง (บาท)</label>
+          <input type="number" id="addPendAmount" class="input-lg input-price" min="0" placeholder="เช่น 450" />
+        </div>
+
+        <div class="form-group">
+          <label for="addPendNote">หมายเหตุ</label>
+          <input type="text" id="addPendNote" class="input-lg" placeholder="เช่น นัดจ่ายวันเสาร์" />
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:10px;">
+          <button type="button" class="btn-outline" style="flex:0.8;" id="cancelAddPendingBtn">ยกเลิก</button>
+          <button type="submit" class="big-btn btn-accent" style="flex:1.5; min-height:56px; font-size:1.1rem;">
+            ✓ บันทึกรายการค้าง
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= CONFIRM MODAL ================= -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 id="confirmTitle">ยืนยันการทำรายการ</h3>
+        <button type="button" class="close-btn" id="closeConfirmBtn">×</button>
+      </div>
+      <p id="confirmMessage" style="font-size:1.05rem; margin-top:0;"></p>
+      <div style="display:flex; gap:12px; margin-top:20px;">
+        <button type="button" class="btn-outline" style="flex:1;" id="cancelConfirmBtn">ยกเลิก</button>
+        <button type="button" class="big-btn btn-accent" style="flex:1; min-height:52px; font-size:1.05rem; background:var(--danger);" id="okConfirmBtn">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
